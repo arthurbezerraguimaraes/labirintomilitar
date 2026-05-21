@@ -10,7 +10,33 @@ from mapa import COLUNAS, LINHAS, TILE
 
 
 class Objetos:
-    def __init__(self):
+    GRADE_FASE_1 = [
+        "..........",
+        ".TTTTTTT..",
+        "...K...T..",
+        ".T.TTT.T..",
+        ".T...T....",
+        ".T.C.TTTT.",
+        ".T.K...R..",
+        ".TTTTT.T..",
+        ".....B...H",
+        "..S.......",
+    ]
+
+    GRADE_FASE_2 = [
+        "..........",
+        ".TTTTTTT..",
+        ".T.....T..",
+        ".T.TTT.T..",
+        ".T...W.T..",
+        ".TTTTT.T..",
+        ".T.......T",
+        "..TT..TT..",
+        "...T..T...",
+        "..........",
+    ]
+
+    def __init__(self, fase=1):
         # . = vazio
         # T = árvore
         # R = pedra
@@ -21,19 +47,12 @@ class Objetos:
         # H = heliponto / saída
         # O = cone
         # S = placa stop
+        # W = soldado ferido
         # Todos os kits e o heliponto são alcançáveis a partir do início.
-        self.grade = [
-            "..........",
-            ".TTTTTTT..",
-            "...K...T..",
-            ".T.TTT.T..",
-            ".T...T....",
-            ".T.C.TTTT.",
-            ".T.K...R..",
-            ".TTTTT.T..",
-            ".....B...H",
-            "..S.......",
-        ]
+        if fase == 2:
+            self.grade = list(self.GRADE_FASE_2)
+        else:
+            self.grade = list(self.GRADE_FASE_1)
 
         self.imagens = {
             "T": "obj_arvore",
@@ -45,6 +64,7 @@ class Objetos:
             "H": "obj_heliponto",
             "O": "obj_cone",
             "S": "obj_stop",
+            "W": "soldado_baixo_0",
         }
 
         self.objetos_bloqueados = {"T", "R", "C", "B", "F", "O", "S"}
@@ -90,6 +110,9 @@ class Objetos:
 
         if letra == "H":
             return "chegou_heliponto"
+
+        if letra == "W":
+            return "encontrou_soldado"
 
         return None
 

@@ -20,15 +20,23 @@ from objetos import Objetos
 
 
 class CicloJogo:
-    def __init__(self, actor_cls, animate_func):
+    def __init__(self, actor_cls, animate_func, fase=1, kits_iniciais=0):
+        self.fase = fase
         self.mapa = Mapa()
-        self.objetos = Objetos()
+        self.objetos = Objetos(fase=fase)
 
-        self.pontos = 0
-        self.total_itens = self.objetos.contar_itens()
-        self.mensagem = "Colete os kits e vá até o heliponto."
+        if self.fase == 2:
+            self.pontos = kits_iniciais
+            self.total_itens = kits_iniciais
+            self.mensagem = "Encontre o soldado ferido."
+        else:
+            self.pontos = 0
+            self.total_itens = self.objetos.contar_itens()
+            self.mensagem = "Colete os kits e vá até o heliponto."
+
         self.frame_mensagem = 0
         self.venceu = False
+        self.fase1_completa = False
 
         # A visão é circular em volta da posição do jogador.
         self.raio_visao = 3.15
@@ -45,10 +53,20 @@ class CicloJogo:
     def update(self, teclado):
         self.frame_mensagem += 1
 
+        if self.fase1_completa:
+            return "fase1_completa"
+
         if self.venceu:
             return "venceu"
 
         self.jogador.update(self.objetos, teclado)
+
+        if self.fase1_completa:
+            return "fase1_completa"
+
+        if self.venceu:
+            return "venceu"
+
         return None
 
     def casa_visivel(self, coluna, linha):
@@ -84,7 +102,10 @@ class CicloJogo:
             (0, 0, 0),
         )
 
-        texto_kits = "Kits: " + str(self.pontos) + "/" + str(self.total_itens)
+        if self.fase == 2:
+            texto_kits = "Kits prontos: " + str(self.pontos) + "/" + str(self.total_itens)
+        else:
+            texto_kits = "Kits: " + str(self.pontos) + "/" + str(self.total_itens)
 
         screen.draw.text(
             texto_kits,
@@ -122,10 +143,20 @@ class CicloJogo:
 
         elif acao == "chegou_heliponto":
             if self.pontos >= self.total_itens:
-                self.mensagem = "Você chegou ao heliponto. Missão cumprida!"
-                self.venceu = True
+                self.mensagem = "Heliponto alcançado. Procure o soldado ferido!"
+                self.fase1_completa = True
             else:
                 self.mensagem = "Ainda faltam kits antes de terminar a missão."
+                self.frame_mensagem = 0
+
+        elif acao == "encontrou_soldado":
+            if self.pontos >= self.total_itens:
+                self.objetos.trocar_objeto(grid_x, grid_y, ".")
+                self.pontos = 0
+                self.mensagem = "Kit médico aplicado. Soldado salvo!"
+                self.venceu = True
+            else:
+                self.mensagem = "Você precisa de todos os kits médicos."
                 self.frame_mensagem = 0
 
     def on_key_down(self, tecla):

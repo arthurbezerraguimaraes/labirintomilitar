@@ -158,3 +158,79 @@ class CenaFim:
             return "menu"
 
         return None
+
+
+class CenaFimSalvamento:
+    def __init__(self, kits_usados):
+        self.frame = 0
+        self.kits_usados = kits_usados
+
+    def update(self):
+        self.frame += 1
+
+    def draw(self, screen):
+        screen.fill((8, 20, 13))
+
+        brilho = 185 + int(math.sin(self.frame / 7) * 45)
+        pulso = int(math.sin(self.frame / 10) * 4)
+
+        screen.draw.filled_rect(Rect(0, 285, 400, 115), (20, 45, 25))
+        screen.draw.filled_circle((200, 185), 72 + pulso, (38, 78, 48))
+        screen.draw.filled_circle((200, 185), 54 + pulso, (70, 125, 80))
+
+        # Soldado em recuperação no centro da cena.
+        screen.draw.filled_circle((176, 175), 13, (90, 110, 45))
+        screen.draw.filled_rect(Rect(188, 169, 42, 14), (70, 95, 45))
+        screen.draw.filled_rect(Rect(225, 166, 12, 8), (55, 70, 40))
+        screen.draw.filled_rect(Rect(225, 180, 12, 8), (55, 70, 40))
+
+        screen.draw.filled_rect(Rect(160, 210, 80, 30), (225, 230, 210))
+        screen.draw.filled_rect(Rect(190, 214, 20, 22), (180, 40, 40))
+        screen.draw.filled_rect(Rect(181, 223, 38, 6), (180, 40, 40))
+
+        screen.draw.text(
+            "MISSÃO CUMPRIDA!",
+            center=(200, 62),
+            fontsize=36,
+            color=(brilho, 255, brilho),
+            shadow=(2, 2),
+        )
+
+        screen.draw.text(
+            "O soldado ferido foi salvo.",
+            center=(200, 258),
+            fontsize=23,
+            color=(230, 245, 220),
+        )
+
+        texto_kits = "Kits médicos aplicados: " + str(self.kits_usados) + "/" + str(self.kits_usados)
+
+        screen.draw.text(
+            texto_kits,
+            center=(200, 292),
+            fontsize=21,
+            color="white",
+        )
+
+        screen.draw.text(
+            "R = jogar novamente",
+            center=(200, 335),
+            fontsize=22,
+            color=(245, 230, 130),
+        )
+
+        screen.draw.text(
+            "M = voltar ao menu",
+            center=(200, 365),
+            fontsize=22,
+            color=(245, 230, 130),
+        )
+
+    def on_key_down(self, tecla):
+        if tecla == "r":
+            return "reiniciar"
+
+        if tecla == "m":
+            return "menu"
+
+        return None

@@ -16,7 +16,7 @@ em tempo de execução, como screen, keyboard, Actor, animate e music.
 
 import sys
 
-from cenas import CenaAbertura, CenaFim
+from cenas import CenaAbertura, CenaFim, CenaFimSalvamento
 from ciclo import CicloJogo
 from menu import MenuPrincipal
 
@@ -126,9 +126,22 @@ def iniciar_jogo():
     estado = "jogo"
 
 
+def iniciar_fase2(kits_coletados):
+    global estado, jogo
+
+    jogo = CicloJogo(Actor, animate, fase=2, kits_iniciais=kits_coletados)  # type: ignore[name-defined]
+    estado = "jogo"
+
+
 def iniciar_fim(pontos, total_itens):
     global estado, fim
     fim = CenaFim(pontos=pontos, total_itens=total_itens)
+    estado = "fim"
+
+
+def iniciar_fim_salvamento(kits_usados):
+    global estado, fim
+    fim = CenaFimSalvamento(kits_usados)
     estado = "fim"
 
 
@@ -159,8 +172,11 @@ def update():
 
     elif estado == "jogo":
         resultado = jogo.update(keyboard)  # type: ignore[name-defined]
-        if resultado == "venceu":
-            iniciar_fim(jogo.pontos, jogo.total_itens)
+        if resultado == "fase1_completa":
+            iniciar_fase2(jogo.pontos)
+
+        elif resultado == "venceu":
+            iniciar_fim_salvamento(jogo.total_itens)
 
     elif estado == "fim":
         fim.update()

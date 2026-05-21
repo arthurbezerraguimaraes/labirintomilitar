@@ -76,7 +76,7 @@ class MenuPrincipal:
         )
 
         screen.draw.text(
-            "Objetivo: colete os kits e encontre o heliponto.",
+            "Objetivo: colete kits, vá ao heliponto e salve o soldado.",
             center=(200, 365),
             fontsize=17,
             color=(180, 200, 180),
